@@ -1,0 +1,37 @@
+x-app: &app
+  image: semantic-search-uz
+  init: true
+  env_file:
+    - path: .env
+      required: false
+  volumes:
+    - data:/app/data
+  restart: unless-stopped
+
+services:
+  web:
+    <<: *app
+    build:
+      context: .
+      args:
+        EMBEDDING_MODEL: ${EMBEDDING_MODEL:-intfloat/multilingual-e5-base}
+        RERANKER_MODEL: ${RERANKER_MODEL:-BAAI/bge-reranker-v2-m3}
+    command: sh -c "python manage.py migrate --noinput && exec gunicorn config.wsgi -b 0.0.0.0:8000 --workers 1 --threads 4 --timeout 120"
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen(u.Request('http://127.0.0.1:8000/api/documents/', headers={'Host': 'localhost'}))"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  worker:
+    <<: *app
+    command: python manage.py run_indexer
+    pull_policy: never # image'ni web xizmati build qiladi
+    depends_on:
+      web: # migratsiyalar tugaguncha kutadi
+        condition: service_healthy
+
+volumes:
+  data:

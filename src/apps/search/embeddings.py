@@ -20,7 +20,7 @@ def _load_embedder():
     from sentence_transformers import SentenceTransformer
 
     logger.info("Embedding modeli yuklanmoqda: %s", settings.EMBEDDING_MODEL)
-    return SentenceTransformer(settings.EMBEDDING_MODEL)
+    return SentenceTransformer(settings.EMBEDDING_MODEL, device=settings.DEVICE)
 
 
 @cache
@@ -28,7 +28,7 @@ def _load_reranker():
     from sentence_transformers import CrossEncoder
 
     logger.info("Reranker yuklanmoqda: %s", settings.RERANKER_MODEL)
-    return CrossEncoder(settings.RERANKER_MODEL, max_length=settings.RERANK_MAX_TOKENS)
+    return CrossEncoder(settings.RERANKER_MODEL, max_length=settings.RERANK_MAX_TOKENS, device=settings.DEVICE)
 
 
 def preload() -> None:

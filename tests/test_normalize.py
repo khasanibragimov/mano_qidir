@@ -3,7 +3,9 @@ import pytest
 from apps.documents.services.normalize import keyword_tokens, normalize, tokenize
 
 
-@pytest.mark.parametrize("variant", ["oʻzbek", "o'zbek", "o’zbek", "o‘zbek", "o`zbek", "oʼzbek", "o´zbek", "O‘ZBEK", "ўзбек"])
+@pytest.mark.parametrize(
+    "variant", ["oʻzbek", "o'zbek", "o’zbek", "o‘zbek", "o`zbek", "oʼzbek", "o´zbek", "O‘ZBEK", "ўзбек"]
+)
 def test_apostrof_variantlari(variant):
     assert normalize(variant) == "o'zbek"
 

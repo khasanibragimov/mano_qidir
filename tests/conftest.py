@@ -26,6 +26,7 @@ def make_pdf():
 @pytest.fixture
 def fake_models(monkeypatch):
     import fakes
+
     from apps.search import embeddings
 
     for name in ("encode_passages", "encode_query", "rerank_logits"):
