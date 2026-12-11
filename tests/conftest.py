@@ -27,10 +27,11 @@ def make_pdf():
 def fake_models(monkeypatch):
     import fakes
 
-    from apps.search import embeddings
+    from apps.search import embeddings, reranker
 
-    for name in ("encode_passages", "encode_query", "rerank_logits"):
-        monkeypatch.setattr(embeddings, name, getattr(fakes, name))
+    monkeypatch.setattr(embeddings, "encode_passages", fakes.encode_passages)
+    monkeypatch.setattr(embeddings, "encode_query", fakes.encode_query)
+    monkeypatch.setattr(reranker, "rerank_logits", fakes.rerank_logits)
 
 
 @pytest.fixture

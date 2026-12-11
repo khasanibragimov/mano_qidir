@@ -1,10 +1,8 @@
 from django.db import models
 from django.db.models import F
 
-from apps.common.models import BaseModel
 
-
-class Document(BaseModel):
+class Document(models.Model):
     class Status(models.TextChoices):
         PENDING = "pending", "Kutilmoqda"
         PROCESSING = "processing", "Indekslanmoqda"
@@ -18,6 +16,7 @@ class Document(BaseModel):
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING)
     progress = models.PositiveSmallIntegerField(default=0)  # 0–100
     error = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
     indexed_at = models.DateTimeField(null=True)
 
     class Meta:

@@ -1,19 +1,10 @@
-from .env import *
-from .allowed_host import *
-from .apps import *
-from .middleware import *
-from .templates import *
-from .conf import *
-from .db import *
-from .cache import *
-from .locale import *
-from .log import *
-from .rest_framework import *
-from .static import *
-from .debug import *
-from .elastic_apm_settings import *
-from .migrations import *
-from .oauth import *
-from .search import *
-from .sentry_conf import *
-from .swagger_conf import *
+from .apps import *  # noqa: F401,F403
+from .conf import *  # noqa: F401,F403
+from .db import *  # noqa: F401,F403
+from .env import *  # noqa: F401,F403
+from .locale import *  # noqa: F401,F403
+from .log import *  # noqa: F401,F403
+from .middleware import *  # noqa: F401,F403
+from .search import *  # noqa: F401,F403
+from .static import *  # noqa: F401,F403
+from .templates import *  # noqa: F401,F403

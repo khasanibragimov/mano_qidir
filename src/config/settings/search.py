@@ -1,7 +1,7 @@
 from .env import env
 
 EMBEDDING_MODEL = env.str("EMBEDDING_MODEL", "intfloat/multilingual-e5-base")
-RERANKER_MODEL = env.str("RERANKER_MODEL", "BAAI/bge-reranker-v2-m3")
+RERANKER_MODEL = env.str("RERANKER_MODEL", "onnx-community/bge-reranker-v2-m3-ONNX")
 # "mps" (Mac GPU) gunicorn jarayonida osilib qoladi, shuning uchun avtomatik tanlanmaydi
 DEVICE = env.str("DEVICE", "cpu")
 RERANKER_ENABLED = env.bool("RERANKER_ENABLED", True)
@@ -15,7 +15,7 @@ CHUNK_MIN_WORDS = 30
 
 # Qidiruv
 RETRIEVE_TOP_K = 50
-RERANK_TOP_K = env.int("RERANK_TOP_K", 20)  # 30 bilan sifat bir xil, tezlik 1.5 barobar past (README)
+RERANK_TOP_K = env.int("RERANK_TOP_K", 20)  # 30 bilan sifat bir xil, lekin sekinroq
 RERANK_MAX_TOKENS = env.int("RERANK_MAX_TOKENS", 512)
 RESULTS_TOP_K = 10
 RRF_K = 60

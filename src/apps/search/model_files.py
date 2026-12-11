@@ -1,22 +1,24 @@
-"""Modellarni Hugging Face keshiga yuklash.
+"""Modellarni Hugging Face keshiga yuklash va keshdagi manzilini topish.
 
 Django'ga bog'liq emas: Docker build paytida kod ko'chirilishidan oldin, alohida qatlamda ishga tushadi.
-Shu sabab kod o'zgarganda bir necha GB lik modellar qayta yuklanmaydi.
+Shu sabab kod o'zgarganda modellar qayta yuklanmaydi.
 """
 
 import os
 
 from huggingface_hub import snapshot_download
 
-# onnx, openvino va pytorch_model.bin nusxalari kerak emas
-_ALLOW = ["*.json", "*.safetensors", "*.model", "*.txt"]
-_IGNORE = ["onnx/*", "openvino/*"]
+RERANKER_WEIGHTS = "onnx/model_int8.onnx"
+
+# Repo'larda bir modelning ko'p nusxasi bor (onnx, openvino, pytorch...), faqat keraklisi olinadi
+_ALLOW = ["*.json", "*.safetensors", "*.model", "*.txt", RERANKER_WEIGHTS]
 
 
-def download(*models: str) -> None:
-    for model in models:
-        print(f"{model}: {snapshot_download(model, allow_patterns=_ALLOW, ignore_patterns=_IGNORE)}", flush=True)
+def local_path(model: str) -> str:
+    """Modelning lokal papkasi. Yuklanmagan bo'lsa, yuklab oladi."""
+    return snapshot_download(model, allow_patterns=_ALLOW, ignore_patterns=["openvino/*", "onnx/*.json"])
 
 
 if __name__ == "__main__":
-    download(os.environ["EMBEDDING_MODEL"], os.environ["RERANKER_MODEL"])
+    for name in (os.environ["EMBEDDING_MODEL"], os.environ["RERANKER_MODEL"]):
+        print(f"{name}: {local_path(name)}", flush=True)

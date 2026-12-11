@@ -1,48 +1,19 @@
-ifneq (,$(wildcard ./.env))
-	include .env
-	export
-	ENV_FILE_PARAM = --env-file .envs
-endif
+ENV_FILE := $(wildcard .envs/.env)
+COMPOSE := docker compose -f docker/docker-compose.yml $(if $(ENV_FILE),--env-file $(ENV_FILE))
 
+.PHONY: up down logs test eval
 
-build:
-	cd docker/ && docker-compose --env-file ../.envs/.env up --build --remove-orphans
+up:      ## Yig'ish va ishga tushirish → http://localhost:8000
+	$(COMPOSE) up --build -d
 
-up:
-	cd docker/ && docker-compose --env-file ../.envs/.env up -d
+down:    ## To'xtatish (ma'lumotlar saqlanadi)
+	$(COMPOSE) down
 
-down:
-	cd docker/ && docker-compose --env-file ../.envs/.env down
+logs:    ## Jurnallarni kuzatish
+	$(COMPOSE) logs -f
 
-down-v:
-	cd docker/ && docker-compose --env-file ../.envs/.env down -v
+test:    ## Testlar
+	python -m pytest -q
 
-logs:
-	cd docker/ && docker-compose --env-file ../.envs/.env logs -f
-
-makemigrations:
-	cd docker/ && docker-compose --env-file ../.envs/.env run --rm django python manage.py makemigrations
-
-migrate:
-	cd docker/ && docker-compose --env-file ../.envs/.env run --rm django python manage.py migrate --no-input
-
-superuser:
-	cd docker/ && docker-compose --env-file ../.envs/.env run --rm django python manage.py createsuperuser
-
-shell:
-	cd docker/ && docker-compose --env-file ../.envs/.env run --rm django python manage.py shell_plus
-
-restart:
-	cd docker/ && docker-compose --env-file ../.envs/.env restart
-
-backup:
-	cd docker/ && docker compose --env-file ../.envs/.env exec postgres backup
-
-backups:
-	cd docker/ && docker compose --env-file ../.envs/.env exec postgres backups
-
-copy-backups:
-	cd docker/ && docker cp $(cd docker/ && docker compose --env-file ../.envs/.env ps -q postgres):/backups ./backups
-
-restore:
-	cd docker/ && docker compose --env-file ../.envs/.env exec postgres restore file_name.sql.gz
+eval:    ## Qidiruv sifatini o'lchash
+	python scripts/evaluate.py --details

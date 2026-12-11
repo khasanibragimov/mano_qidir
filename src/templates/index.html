@@ -21,20 +21,23 @@
         <button id="search-button" class="primary" disabled>Qidirish</button>
       </form>
       <p id="message" class="message" role="status" aria-live="polite"></p>
-      <ol id="results" class="results"></ol>
     </section>
 
-    <aside>
-      <h2>Hujjatlar</h2>
-      <label id="dropzone" class="dropzone">
-        <input id="files" type="file" accept=".pdf,application/pdf" multiple>
-        <strong>PDF fayllarni shu yerga tashlang</strong>
-        <span>yoki tanlash uchun bosing · har biri {{ max_upload_mb }} MB gacha</span>
-      </label>
-      <ul id="upload-errors" class="errors" role="alert"></ul>
-      <p id="filter-hint" class="hint" hidden>Faqat ba'zi hujjatlardan qidirish uchun ularni belgilang</p>
-      <ul id="documents" class="documents"></ul>
-    </aside>
+    <div class="columns">
+      <ol id="results" class="results" aria-label="Natijalar"></ol>
+
+      <aside>
+        <h2>Hujjatlar</h2>
+        <label id="dropzone" class="dropzone">
+          <input id="files" type="file" accept=".pdf,application/pdf" multiple>
+          <strong>PDF fayllarni shu yerga tashlang</strong>
+          <span>yoki tanlash uchun bosing · har biri {{ max_upload_mb }} MB gacha</span>
+        </label>
+        <ul id="upload-errors" class="errors" role="alert"></ul>
+        <p id="filter-hint" class="hint" hidden>Faqat ba'zi hujjatlardan qidirish uchun ularni belgilang</p>
+        <ul id="documents" class="documents"></ul>
+      </aside>
+    </div>
   </main>
 
   {% csrf_token %}

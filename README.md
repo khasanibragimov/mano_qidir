@@ -4,18 +4,21 @@ PDF yuklaysiz, so'z yoki gap yozasiz — ilova ma'nosi eng yaqin joylarni fayl, 
 
 ## 1. Ishga tushirish
 
+Faqat Docker kerak:
+
 ```bash
-cp .env.example .env
-docker compose up --build        # → http://localhost:8000
+docker compose -f docker/docker-compose.yml up --build -d      # yoki: make up
 ```
 
-Birinchi yig'ishda ~3,5 GB model yuklanadi, keyin internet kerak emas. Docker'ga kamida 6 GB xotira ajrating. Sinash uchun `samples/` dagi PDF'lardan foydalaning.
+Ilova: **http://localhost:8000**
+
+Birinchi yig'ishda ~1,7 GB model yuklanadi, keyin internet kerak emas. Docker'ga kamida 4 GB xotira ajrating. Sozlamalarni o'zgartirish ixtiyoriy: `cp .envs/.env.example .envs/.env`, keyin `make up`. Sinash uchun `samples/` dagi PDF'lardan foydalaning.
 
 <details><summary>Docker'siz</summary>
 
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
-pip install -r requirements/local.txt -r requirements/production.txt
+pip install -r requirements/dev.txt
 python src/manage.py migrate
 python src/manage.py run_indexer      # 1-terminal
 python src/manage.py runserver        # 2-terminal
@@ -33,13 +36,13 @@ Embedding (ma'no) va BM25 (aniq so'z) nomzod topadi, RRF ularni birlashtiradi, r
 |---|---|---|---|---|
 | Faqat embedding | 0.30 | 0.50 | 0.70 | 0.42 |
 | Embedding + BM25 | 0.25 | 0.45 | 0.75 | 0.38 |
-| **Embedding + BM25 + reranker** | **0.60** | **0.75** | **0.85** | **0.67** |
+| **Embedding + BM25 + reranker** | **0.60** | **0.75** | **0.85** | **0.68** |
 
 BM25 birinchi o'rinlarni yaxshilamaydi, lekin nomzodlar doirasini kengaytiradi; tartibni reranker to'g'rilaydi. Namuna kichik: bitta so'rov 5% ga teng, kichik farqlar tasodifiy bo'lishi mumkin. Qayta o'lchash: `python scripts/evaluate.py --details`.
 
 **Tanlanmagan muqobillar:** faqat BM25 — sinonimni topmaydi; faqat embedding — raqam va atamada kuchsiz, foizi ma'nosiz; pullik API — talabga zid.
 
-**Rejadan farqlar (o'lchov asosida):** bo'lak 220/50 o'rniga 160/35 so'z va reranker 30 o'rniga 20 nomzodga qo'llanadi — sifat tushmadi, tezlik oshdi. Bitta sahifa natijada bir marta chiqadi.
+**Rejadan farqlar (o'lchov asosida):** bo'lak 220/50 o'rniga 160/35 so'z va reranker 30 o'rniga 20 nomzodga qo'llanadi. Reranker int8 ga kvantlangan ONNX variantida ishlaydi: sifat bir xil, qidiruv ~10 s dan ~3 s ga tushdi. Bitta sahifa natijada bir marta chiqadi.
 
 ## 3. O'xshashlik foizi
 
@@ -71,7 +74,7 @@ Cosine ishlatilmadi: e5 da deyarli har qanday ikki matn 0.75–0.90 beradi. 90% 
 
 | Muammo | Yechim |
 |---|---|
-| **Sekin:** Docker'da (Apple Silicon, CPU) bir qidiruv ~10 s, deyarli hammasi reranker | `RERANK_TOP_K=10` (tez, sifat pastroq), ONNX/kvantlash yoki GPU |
+| Bir qidiruv ~3 s (Docker, Apple Silicon CPU), deyarli hammasi reranker. Kam yadroli serverda sekinroq | `RERANK_TOP_K=10` (tez, sifat pastroq) yoki GPU |
 | Juda qisqa yoki so'zlashuv so'rovlari topilmaydi: "maosh qachon beriladi", "otpuska" | So'rovni kengaytirish, sinonimlar lug'ati |
 | Model o'zbekchada kam o'qitilgan, to'g'ri javob ham ba'zan past foiz oladi | O'zbekcha juftliklarda fine-tuning |
 | Jadval va formulalar yaxshi ajralmaydi | `pdfplumber`, jadvalni alohida bo'lak qilish |

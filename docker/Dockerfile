@@ -1,23 +1,28 @@
 FROM python:3.12-slim
 
-# Env variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    TEMPLATE_DEV=prod
+    HF_HOME=/models \
+    DATA_DIR=/app/data
 
-# OS packages
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    netcat-openbsd \
+    tesseract-ocr tesseract-ocr-uzb tesseract-ocr-uzb-cyrl \
     && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /app
+# Python paketlari. torch'ning CPU versiyasi avval o'rnatiladi: CUDA kutubxonalari yuklanmaydi
+COPY requirements/base.txt /app/requirements.txt
+RUN pip install --no-cache-dir "$(grep '^torch==' /app/requirements.txt)" \
+        --index-url https://download.pytorch.org/whl/cpu \
+    && pip install --no-cache-dir -r /app/requirements.txt
 
-# Python dependencies
-COPY ./../requirements/base.txt ./
-COPY ./../requirements/production.txt ./
-RUN pip install --upgrade pip && pip install -r production.txt
+# Modellar image ichiga yuklanadi, ishga tushgandan keyin internet kerak emas
+ARG EMBEDDING_MODEL=intfloat/multilingual-e5-base
+ARG RERANKER_MODEL=onnx-community/bge-reranker-v2-m3-ONNX
+ENV EMBEDDING_MODEL=$EMBEDDING_MODEL RERANKER_MODEL=$RERANKER_MODEL
+COPY src/apps/search/model_files.py /tmp/model_files.py
+RUN python /tmp/model_files.py
+ENV HF_HUB_OFFLINE=1
 
-# App code
 WORKDIR /app/src
-COPY ./../src ./src
-COPY ../.envs/.env /app/.envs/.env
+COPY src /app/src
+RUN python manage.py collectstatic --noinput -v0

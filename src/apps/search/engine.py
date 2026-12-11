@@ -1,5 +1,6 @@
 """Gibrid qidiruv: embedding + BM25 → RRF → reranker. Indeks xotirada saqlanadi."""
 
+import logging
 import threading
 from dataclasses import dataclass, field
 
@@ -10,8 +11,10 @@ from rank_bm25 import BM25Okapi
 from apps.documents.models import Chunk, Document, IndexState
 from apps.documents.services.normalize import keyword_tokens, normalize
 
-from . import embeddings
+from . import embeddings, reranker
 from .scoring import cosine_percent, logit_percent, rrf
+
+logger = logging.getLogger(__name__)
 
 LOW_SCORE = 10  # bundan past foizli natija "kam o'xshash" deb belgilanadi
 
@@ -100,7 +103,7 @@ class SearchEngine:
             return []
 
         if use_reranker:
-            raw = embeddings.rerank_logits(query_norm, [chunk.text_norm for _, chunk in found])
+            raw = reranker.rerank_logits(query_norm, [chunk.text_norm for _, chunk in found])
             to_percent = logit_percent
         else:
             raw = np.array([cosine[row] for row, _ in found])
@@ -124,3 +127,11 @@ def _unique_pages(results: list[Result]) -> list[Result]:
 
 
 search_engine = SearchEngine()
+
+
+def preload() -> None:
+    """Modellarni oldindan yuklaydi, birinchi qidiruv buni kutib qolmasligi uchun."""
+    embeddings.encode_query("tayyorlik")
+    if settings.RERANKER_ENABLED:
+        reranker.get_reranker()
+    logger.info("Modellar tayyor")

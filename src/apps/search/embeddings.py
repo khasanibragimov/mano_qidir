@@ -1,4 +1,4 @@
-"""ML modellar: har biri jarayonda bir marta yuklanadi. Og'ir importlar faqat kerak bo'lganda bajariladi."""
+"""Matn → vektor. Model jarayonda bir marta, birinchi murojaatda yuklanadi."""
 
 import logging
 import threading
@@ -10,7 +10,6 @@ from django.conf import settings
 logger = logging.getLogger(__name__)
 
 BATCH_SIZE = 32
-RERANK_BATCH_SIZE = 8
 # Tokenizer'lar bir nechta oqimdan bir vaqtda chaqirilishga mo'ljallanmagan
 _lock = threading.RLock()
 
@@ -21,22 +20,6 @@ def _load_embedder():
 
     logger.info("Embedding modeli yuklanmoqda: %s", settings.EMBEDDING_MODEL)
     return SentenceTransformer(settings.EMBEDDING_MODEL, device=settings.DEVICE)
-
-
-@cache
-def _load_reranker():
-    from sentence_transformers import CrossEncoder
-
-    logger.info("Reranker yuklanmoqda: %s", settings.RERANKER_MODEL)
-    return CrossEncoder(settings.RERANKER_MODEL, max_length=settings.RERANK_MAX_TOKENS, device=settings.DEVICE)
-
-
-def preload() -> None:
-    with _lock:
-        _load_embedder()
-        if settings.RERANKER_ENABLED:
-            _load_reranker()
-    logger.info("Modellar tayyor")
 
 
 def _encode(texts: list[str]) -> np.ndarray:
@@ -60,17 +43,3 @@ def encode_passages(texts: list[str], on_progress=None) -> np.ndarray:
 def encode_query(text: str) -> np.ndarray:
     """e5 modeli so'rov uchun "query: " prefiksini talab qiladi."""
     return _encode([f"query: {text}"])[0]
-
-
-def rerank_logits(query: str, passages: list[str]) -> np.ndarray:
-    """Cross-encoder bahosi. Identity: sigmoid kutubxonada emas, scoring.py da bir marta qo'llanadi."""
-    from torch.nn import Identity
-
-    with _lock:
-        scores = _load_reranker().predict(
-            [(query, passage) for passage in passages],
-            batch_size=RERANK_BATCH_SIZE,
-            activation_fn=Identity(),
-            show_progress_bar=False,
-        )
-    return np.asarray(scores, dtype=np.float32)

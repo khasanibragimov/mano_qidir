@@ -1,16 +1,9 @@
-from .env import BASE_DIR, DATA_DIR
-import os
+from .env import BASE_DIR, DATA_DIR, ROOT_DIR
 
-STATIC_URL = '/static/'
-
-# if LOCAL:
-#     STATICFILES_DIRS = [
-#         os.path.join(BASE_DIR, 'static')
-#     ]
-# else:
-STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_URL = "/static/"
+STATIC_ROOT = ROOT_DIR / "staticfiles"
+STATICFILES_DIRS = [BASE_DIR / "static"]
 WHITENOISE_USE_FINDERS = True  # collectstatic qilinmagan lokal holatda ham ishlashi uchun
-STATIC_ROOT = os.path.join(BASE_DIR.parent, 'static/')
 
-MEDIA_URL = '/media/'
-MEDIA_ROOT = DATA_DIR / 'media'
+MEDIA_URL = "/media/"
+MEDIA_ROOT = DATA_DIR / "media"

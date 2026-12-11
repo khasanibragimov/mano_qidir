@@ -25,8 +25,7 @@ from django.core.files.base import ContentFile  # noqa: E402
 
 from apps.documents.models import Document  # noqa: E402
 from apps.documents.services.indexer import index_document  # noqa: E402
-from apps.search import embeddings  # noqa: E402
-from apps.search.engine import search_engine  # noqa: E402
+from apps.search.engine import preload, search_engine  # noqa: E402
 
 MODES = {
     "Faqat embedding": {"use_bm25": False, "use_reranker": False, "rrf_order": True},
@@ -64,7 +63,7 @@ def main():
 
     queries = json.loads((ROOT / "eval" / "queries.json").read_text())
     ensure_indexed(sorted({query["file"] for query in queries}))
-    embeddings.preload()
+    preload()
     search_engine.search(queries[0]["q"])  # birinchi so'rovdagi "isish" vaqti o'lchovga kirmasin
 
     print(f"\n{len(queries)} ta so'rov\n\n| Usul | Recall@1 | Recall@3 | Recall@10 | MRR | O'rtacha vaqt |")
