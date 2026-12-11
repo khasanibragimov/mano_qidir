@@ -8,6 +8,10 @@ A modular, Docker-first Django + DRF backend template. Core stack: Django 5.2, D
 
 All Django code lives under `src/`; `manage.py` and app code are rooted there, not at the repo root.
 
+## Semantic search (`apps.documents`, `apps.search`)
+
+The actual product of this repo. Runs from the root `docker-compose.yml` (`web` + `worker`, SQLite, no Celery/Redis); settings in `src/config/settings/search.py`, env in root `.env`. Setting `POSTGRES_HOST`/`REDIS_URL` switches back to the template's Postgres/Redis. Tests: `pytest` from the repo root (`pytest -m model` uses real models). Search quality: `python scripts/evaluate.py`. The rest of this file describes the underlying template.
+
 ## Environment setup
 
 Env vars are read from `.envs/.env` (see `src/config/settings/env.py`, which loads `f"{BASE_DIR.parent}/.envs/.env"`). Set up local env files before running anything:

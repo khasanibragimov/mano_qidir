@@ -1,141 +1,80 @@
-# 🐍 Django Project Template
+# Ma'noviy qidiruv — o'zbekcha PDF hujjatlar bo'yicha
 
-This repository is a modular and production-ready Django-based backend structure that includes built-in support for Docker, PostgreSQL, Celery, logging, user management, and more.
+PDF yuklaysiz, so'z yoki gap yozasiz — ilova ma'nosi eng yaqin joylarni fayl, sahifa, parcha va o'xshashlik foizi bilan ko'rsatadi. Pullik API ishlatilmaydi, modellar lokal ishlaydi.
 
-## 📦 Project Structure
-```markdown
-.
-├── Makefile                   # CLI shortcuts for Docker and Django commands
-├── README.md                 # Project documentation
-├── assets/                   # Static/media or frontend assets
-├── backups/                  # Database backup directory
-├── docker/                   # Docker setup and configurations
-│   ├── Dockerfile            # Web container
-│   ├── DockerfileCron        # Cron container
-│   └── docker-compose.yml    # Multi-container orchestration
-├── requirements/             # Python dependencies
-│   ├── base.txt
-│   ├── local.txt
-│   └── production.txt
-├── scripts/                  # DevOps and automation scripts
-│   ├── build.sh
-│   ├── clear_docker_build_cache.sh
-│   ├── down.sh
-│   ├── remove_none_docker_images.sh
-│   ├── docker/               # Docker-specific DB tools
-│   │   ├── backup_db.sh
-│   │   └── restore_db.sh
-│   └── local/                # Local DB tools
-│       ├── backup_db.sh
-│       └── restore_db.sh
-└── src/                      # Main Django source
-    ├── apps/                 # Modular Django apps
-    │   ├── _auth/            # Custom user model and auth system
-    │   ├── common/           # Shared logic (pagination, permissions, utils)
-    │   ├── logger/           # Logging and exception handling via Telegram
-    │   ├── upload/           # File upload management
-    │   └── v1.py             # Entry point for v1 APIs
-    ├── config/               # Django settings and WSGI/ASGI entry points
-    │   ├── settings/         # Environment-based settings (db, swagger, sentry, etc.)
-    │   ├── celery.py         # Celery configuration
-    │   └── urls.py
-    ├── manage.py             # Django management script
-    └── templates/            # Custom error pages and base template
-
-````
-
-## 🐳 Docker Usage
-
-### 🔧 Build and Start
+## 1. Ishga tushirish
 
 ```bash
-  make build         # Build docker images
-  make up            # Start all containers
-  make down          # Stop all containers
-````
+cp .env.example .env
+docker compose up --build        # → http://localhost:8000
+```
 
-### 🛠️ Rebuild with Cache Clear
+Birinchi yig'ishda ~3,5 GB model yuklanadi, keyin internet kerak emas. Docker'ga kamida 6 GB xotira ajrating. Sinash uchun `samples/` dagi PDF'lardan foydalaning.
+
+<details><summary>Docker'siz</summary>
 
 ```bash
-  bash scripts/clear_docker_build_cache.sh
-  make build
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements/local.txt -r requirements/production.txt
+python src/manage.py migrate
+python src/manage.py run_indexer      # 1-terminal
+python src/manage.py runserver        # 2-terminal
 ```
+OCR uchun Tesseract alohida o'rnatiladi. Testlar: `pytest` (haqiqiy model bilan: `pytest -m model`).
+</details>
 
-### 📦 DB Backup/Restore
+## 2. Yondashuv va nima uchun
 
-```bash
-# Docker
-  bash scripts/docker/backup_db.sh
-  bash scripts/docker/restore_db.sh
+Embedding (ma'no) va BM25 (aniq so'z) nomzod topadi, RRF ularni birlashtiradi, reranker tartiblaydi.
 
-# Local
-  bash scripts/local/backup_db.sh
-  bash scripts/local/restore_db.sh
-```
+20 ta so'rov, 4 ta hujjat (379 sahifa). So'rovlar ataylab hujjatdagidan boshqa so'zlar bilan yozilgan (`eval/queries.json`):
 
-## ⚙️ Core Features
+| Usul | Recall@1 | Recall@3 | Recall@10 | MRR |
+|---|---|---|---|---|
+| Faqat embedding | 0.30 | 0.50 | 0.70 | 0.42 |
+| Embedding + BM25 | 0.25 | 0.45 | 0.75 | 0.38 |
+| **Embedding + BM25 + reranker** | **0.60** | **0.75** | **0.85** | **0.67** |
 
-* ✅ Custom User Model and Authentication
-* 📂 Upload System
-* 🧩 Modular App Architecture
-* 🐇 Celery Integration for Background Tasks
-* 📬 Telegram Bot Alerts on Exceptions
-* 📜 DRF + Swagger for API documentation
-* 🎯 Production/Local Environment Separation
-* 🧪 Test-ready Structure
+BM25 birinchi o'rinlarni yaxshilamaydi, lekin nomzodlar doirasini kengaytiradi; tartibni reranker to'g'rilaydi. Namuna kichik: bitta so'rov 5% ga teng, kichik farqlar tasodifiy bo'lishi mumkin. Qayta o'lchash: `python scripts/evaluate.py --details`.
 
-## 🧪 Environment Setup
+**Tanlanmagan muqobillar:** faqat BM25 — sinonimni topmaydi; faqat embedding — raqam va atamada kuchsiz, foizi ma'nosiz; pullik API — talabga zid.
 
-Create a `.env` and `.env.local` files:
+**Rejadan farqlar (o'lchov asosida):** bo'lak 220/50 o'rniga 160/35 so'z va reranker 30 o'rniga 20 nomzodga qo'llanadi — sifat tushmadi, tezlik oshdi. Bitta sahifa natijada bir marta chiqadi.
 
-```bash
-    cp .envs/.env.example .envs/.env
-    cp .envs/.env.local.example .envs/.env.local
-```
+## 3. O'xshashlik foizi
 
-Then:
+`foiz = 100 × sigmoid(reranker bahosi)`, sigmoid(x) = 1 / (1 + e⁻ˣ).
 
-```bash
-  bash scripts/build.sh
-  docker exec -it template_web bash
-  python src/manage.py createsuperuser
-```
+Cosine ishlatilmadi: e5 da deyarli har qanday ikki matn 0.75–0.90 beradi. 90% dan yuqori — aniq javob, 50% atrofida — qisman mos, 10% dan past — "kam o'xshash" deb belgilanadi. `RERANKER_ENABLED=false` bo'lsa, `(cosine − 0.70) / 0.25` ishlatiladi, bu taxminiy.
 
-## 📖 API Docs
+## 4. So'rov namunalari
 
-Once running, visit:
+**Savol shaklida:** "yangi xodimni necha oy sinab ko'rish mumkin" → Mehnat kodeksi, 57-sahifa
+![](docs/screenshots/01.png)
 
-```
-http://localhost:8080/api/docs/
-```
+**Sinonim, lotin so'rov → kirill hujjat:** "er-xotin ajrashganda mol-mulk qanday taqsimlanadi" → Oila kodeksi, 8-sahifa
+![](docs/screenshots/02.png)
 
-## 📬 Logging and Alerts
+**Kirill so'rov → lotin hujjat:** "меҳнат таътили неча кун давом этади" → 101 va 100-sahifa
+![](docs/screenshots/03.png)
 
-* Exception handling is configured via `logger/` app.
-* Telegram alert integration can be found in:
+**Aniq modda raqami:** "312-modda intizomiy jazo choralari" → 141-sahifa
+![](docs/screenshots/04.png)
 
-  * `send_bot_message.py`
-  * `telegram_alert_handler.py`
+**Uzun gap:** "xodim o'z xohishi bilan ishdan ketmoqchi bo'lsa..." → 70-sahifa
+![](docs/screenshots/05.png)
 
-## 📁 Migrations
+**Sinonim:** "mamlakatning rasmiy tili qaysi" → Konstitutsiya, 2-sahifa ("davlat tili")
+![](docs/screenshots/06.png)
 
-Migrations are split into environments:
+## 5. Zaif tomonlar va yaxshilash yo'llari
 
-* `migrations/dev/`
-* `migrations/prod/`
-
-This helps maintain clean control over which migrations are used in different environments.
-
----
-
-## 🤝 Contributing
-
-Feel free to fork, open issues, and make pull requests. Keep commits clean and write meaningful messages.
-
-## 📝 License
-
-MIT — use as you wish.
-
----
-
-### Maintained by [github.com/husanIbragimov](https://github.com/husanIbragimov)
+| Muammo | Yechim |
+|---|---|
+| **Sekin:** Docker'da (Apple Silicon, CPU) bir qidiruv ~10 s, deyarli hammasi reranker | `RERANK_TOP_K=10` (tez, sifat pastroq), ONNX/kvantlash yoki GPU |
+| Juda qisqa yoki so'zlashuv so'rovlari topilmaydi: "maosh qachon beriladi", "otpuska" | So'rovni kengaytirish, sinonimlar lug'ati |
+| Model o'zbekchada kam o'qitilgan, to'g'ri javob ham ba'zan past foiz oladi | O'zbekcha juftliklarda fine-tuning |
+| Jadval va formulalar yaxshi ajralmaydi | `pdfplumber`, jadvalni alohida bo'lak qilish |
+| Sifatsiz skanda OCR xato qiladi | Rasmni oldindan ishlash |
+| Juda katta hajmda xotira yetmaydi | pgvector yoki FAISS |
+| Login yo'q, yuklangan PDF havolani bilgan hammaga ochiq | Faqat ichki tarmoqda ishlatish yoki login qo'shish |
