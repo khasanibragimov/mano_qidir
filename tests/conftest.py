@@ -21,3 +21,34 @@ def make_pdf():
         return doc.tobytes(**save_kwargs)
 
     return _make
+
+
+@pytest.fixture
+def fake_models(monkeypatch):
+    import fakes
+    from apps.search import embeddings
+
+    for name in ("encode_passages", "encode_query", "rerank_logits"):
+        monkeypatch.setattr(embeddings, name, getattr(fakes, name))
+
+
+@pytest.fixture
+def add_document(db, fake_models, make_pdf):
+    """Hujjatni yuklab, to'liq indekslab beradi."""
+    import hashlib
+
+    from django.core.files.base import ContentFile
+
+    from apps.documents.models import Document
+    from apps.documents.services.indexer import index_document
+
+    def _add(name, pages):
+        data = make_pdf(pages)
+        document = Document.objects.create(
+            file=ContentFile(data, name=name), original_name=name, sha256=hashlib.sha256(data).hexdigest()
+        )
+        index_document(document)
+        document.refresh_from_db()
+        return document
+
+    return _add
