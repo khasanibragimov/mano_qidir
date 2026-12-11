@@ -1,1 +1,43 @@
-<!doctype html><title>Hujjatlar ichidan ma'no bo'yicha qidiruv</title>
+{% load static %}<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hujjatlar ichidan ma'no bo'yicha qidiruv</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body data-upload-url="{% url 'document-upload' %}" data-documents-url="{% url 'document-list' %}" data-search-url="{% url 'search' %}">
+  <header>
+    <h1>Hujjatlar ichidan ma'no bo'yicha qidiruv</h1>
+    <p>So'zlar aynan mos kelmasa ham, ma'nosi yaqin joylarni topadi</p>
+  </header>
+
+  <main>
+    <section class="search">
+      <form id="search-form" role="search">
+        <input id="query" type="search" maxlength="500" autocomplete="off" aria-label="Qidiruv so'rovi"
+               placeholder="Masalan: ish haqi qanday hisoblanadi" disabled>
+        <button id="search-button" class="primary" disabled>Qidirish</button>
+      </form>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+      <ol id="results" class="results"></ol>
+    </section>
+
+    <aside>
+      <h2>Hujjatlar</h2>
+      <label id="dropzone" class="dropzone">
+        <input id="files" type="file" accept=".pdf,application/pdf" multiple>
+        <strong>PDF fayllarni shu yerga tashlang</strong>
+        <span>yoki tanlash uchun bosing · har biri {{ max_upload_mb }} MB gacha</span>
+      </label>
+      <ul id="upload-errors" class="errors" role="alert"></ul>
+      <p id="filter-hint" class="hint" hidden>Faqat ba'zi hujjatlardan qidirish uchun ularni belgilang</p>
+      <ul id="documents" class="documents"></ul>
+    </aside>
+  </main>
+
+  {% csrf_token %}
+  <script src="{% static 'app.js' %}" defer></script>
+</body>
+</html>
