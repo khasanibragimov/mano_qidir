@@ -1,12 +1,20 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
 from django.views import defaults as default_views
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+from apps.documents import views as documents
+
 # API URLS
 urlpatterns = [
+    path("", documents.index, name="index"),
+    path("documents/upload/", documents.upload, name="document-upload"),
+    path("documents/<int:pk>/delete/", documents.delete, name="document-delete"),
+    path("api/documents/", documents.document_list, name="document-list"),
+    # Kichik ichki ilova uchun nginx o'rniga yuklangan PDF'larni Django'ning o'zi beradi
+    re_path(r"^media/(?P<path>docs/.+)$", documents.media, name="document-media"),
     path("admin/panel/", admin.site.urls),
     path("api/v1/", include("apps.v1"), name="base"),
     path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),

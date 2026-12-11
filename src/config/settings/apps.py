@@ -2,6 +2,8 @@ LOCAL_APPS = [
     "apps._auth",
     "apps.common",
     "apps.upload",
+    "apps.documents",
+    "apps.search",
 ]
 
 THIRD_PARTY_APPS = [
@@ -14,6 +16,7 @@ THIRD_PARTY_APPS = [
 ]
 
 INSTALLED_APPS = [
+    "whitenoise.runserver_nostatic",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
