@@ -8,7 +8,7 @@ from django.conf import settings
 from rank_bm25 import BM25Okapi
 
 from apps.documents.models import Chunk, Document, IndexState
-from apps.documents.services.normalize import normalize, tokenize
+from apps.documents.services.normalize import keyword_tokens, normalize
 
 from . import embeddings
 from .scoring import cosine_percent, logit_percent, rrf
@@ -50,7 +50,7 @@ class _Index:
             chunk_ids=[row[0] for row in rows],
             document_ids=np.array([row[1] for row in rows]),
             matrix=np.frombuffer(b"".join(row[3] for row in rows), dtype=np.float32).reshape(len(rows), -1),
-            bm25=BM25Okapi([tokenize(row[2]) for row in rows]),
+            bm25=BM25Okapi([keyword_tokens(row[2]) for row in rows]),
         )
 
 
@@ -73,7 +73,9 @@ class SearchEngine:
         document_ids: list[int] | None = None,
         use_bm25: bool = True,
         use_reranker: bool | None = None,
+        rrf_order: bool = False,
     ) -> list[Result]:
+        """`use_*` va `rrf_order` faqat scripts/evaluate.py da usullarni taqqoslash uchun o'zgartiriladi."""
         if use_reranker is None:
             use_reranker = settings.RERANKER_ENABLED
         index = self._current_index()
@@ -87,7 +89,7 @@ class SearchEngine:
         cosine = index.matrix @ embeddings.encode_query(query_norm)
         rankings = [_top(cosine, rows)]
         if use_bm25:
-            bm25_scores = index.bm25.get_scores(tokenize(query_norm))
+            bm25_scores = index.bm25.get_scores(keyword_tokens(query_norm))
             rankings.append(_top(bm25_scores, rows[bm25_scores[rows] > 0]))
         fused = rrf(rankings, k=settings.RRF_K)[: settings.RERANK_TOP_K]
 
@@ -103,7 +105,7 @@ class SearchEngine:
         else:
             raw = np.array([cosine[row] for row, _ in found])
             to_percent = cosine_percent
-        order = np.argsort(-raw, kind="stable")
+        order = range(len(found)) if rrf_order else np.argsort(-raw, kind="stable")
         return _unique_pages([Result(found[i][1], to_percent(float(raw[i]))) for i in order])
 
 
