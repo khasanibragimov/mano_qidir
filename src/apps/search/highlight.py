@@ -3,7 +3,7 @@
 import re
 from html import escape
 
-from apps.documents.services.normalize import normalize, tokenize
+from apps.documents.services.normalize import STOPWORDS, normalize, tokenize
 
 SNIPPET_CHARS = 300
 STEM = 5  # so'z o'zagi sifatida birinchi 5 harf olinadi
@@ -11,7 +11,7 @@ _WORD = re.compile(r"[^\W_]+(?:['ʻʼ‘’`´][^\W_]+)*")
 
 
 def make_snippet(text: str, query: str, size: int = SNIPPET_CHARS) -> str:
-    stems = {token[:STEM] for token in tokenize(normalize(query)) if len(token) >= 3}
+    stems = {token[:STEM] for token in tokenize(normalize(query)) if len(token) >= 3 and token not in STOPWORDS}
     matches = [m.span() for m in _WORD.finditer(text) if _is_match(m.group(), stems)]
     start, end = _best_window(text, matches, size)
 

@@ -32,7 +32,7 @@ def tokenize(normalized: str) -> list[str]:
 
 
 # Ma'no bermaydigan, deyarli har sahifada uchraydigan so'zlar: BM25 ularga qarab adashmasligi uchun
-_STOPWORDS = frozenset(
+STOPWORDS = frozenset(
     "va yoki yoxud hamda ham bilan uchun bu shu u o'sha ushbu esa agar lekin ammo bo'lsa bo'ladi bo'lgan bo'lishi "
     "qilish qilib qiladi mumkin kerak lozim qanday qanaqa qancha qachon qayer qayerda qaysi necha nima nega kim "
     "kimga nimaga bormi bo'ladimi mumkinmi kerakmi har bir hech haqida to'g'risida bo'yicha kabi".split()
@@ -42,4 +42,4 @@ _STEM = 6  # o'zbek tili qo'shimchali: "hisoblash"/"hisoblanadi" → "hisobl"
 
 def keyword_tokens(normalized: str) -> list[str]:
     """BM25 uchun so'zlar: yordamchi so'zlarsiz, o'zak o'rniga birinchi 6 harf."""
-    return [token[:_STEM] for token in tokenize(normalized) if token not in _STOPWORDS]
+    return [token[:_STEM] for token in tokenize(normalized) if token not in STOPWORDS]

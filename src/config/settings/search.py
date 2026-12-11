@@ -9,8 +9,8 @@ OCR_ENABLED = env.bool("OCR_ENABLED", True)
 MAX_UPLOAD_MB = env.int("MAX_UPLOAD_MB", 50)
 
 # Bo'laklash (so'zlarda)
-CHUNK_WORDS = env.int("CHUNK_WORDS", 220)
-CHUNK_OVERLAP = env.int("CHUNK_OVERLAP", 50)
+CHUNK_WORDS = env.int("CHUNK_WORDS", 160)
+CHUNK_OVERLAP = env.int("CHUNK_OVERLAP", 35)
 CHUNK_MIN_WORDS = 30
 
 # Qidiruv

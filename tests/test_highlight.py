@@ -31,3 +31,7 @@ def test_eng_mos_oyna_tanlanadi():
     assert "<mark>mehnat</mark> <mark>shartnomasi</mark>" in out
     assert out.startswith("… ") and out.endswith(" …")
     assert len(out) < 400
+
+
+def test_yordamchi_sozlar_ajratilmaydi():
+    assert make_snippet("Maosh berilishi mumkin", "maosh qachon mumkin") == "<mark>Maosh</mark> berilishi mumkin"
