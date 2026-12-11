@@ -42,3 +42,13 @@ django-celery-beat==2.8.0
 
 #Celery monitoring https://cronitor.io/
 cronitor==4.7.1
+
+# --- Ma'noviy qidiruv (apps.documents, apps.search) ---
+# PDF va OCR
+pymupdf==2.2
+pytesseract==0.3.13
+# Embedding, reranker, BM25
+numpy==2.5.5
+torch==2.15.0
+sentence-transformers==6.3.0
+rank-bm25==0.2.2

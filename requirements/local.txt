@@ -4,6 +4,10 @@
 
 # Django
 
+# Testlar
+pytest==9.2.0
+pytest-django==4.14.0
+
 # Rest Framework
 
 # Postgres

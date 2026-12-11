@@ -285,3 +285,8 @@ server_credentials/
 
 /docker/docker-compose.override.yml
 /docker/.volumes/
+
+# Ma'noviy qidiruv: SQLite bazasi va yuklangan PDF'lar
+/data/
+.DS_Store
+.superpowers/

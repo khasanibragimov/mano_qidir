@@ -84,8 +84,11 @@ LOGGING = {
         "django": {
             "handlers": ["console"],
             "level": "INFO",
-            "propagate": True,
+            "propagate": False,
         },
+        # -- Qidiruv ilovalari
+        "apps.documents": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        "apps.search": {"handlers": ["console"], "level": "INFO", "propagate": False},
         # -- Celery logger
         "celery_logger": {
             "handlers": ["celery_log_file", "console", "telegrambot_alert"],
